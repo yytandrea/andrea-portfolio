@@ -106,13 +106,16 @@ window.addEventListener("load", () =>{
     const initImgState = Flip.getState(initImgs[index]);
     initImgTargets[index].appendChild(initImgs[index]);
     
+
+    document.body.style.overflow = 'hidden';
+
     Flip.from(initImgState, {
       duration: 2,
       ease: "power2.inOut",
       absolute: true,
       scale: true,
       onComplete:()=>{
-
+    
       }
     })
   };
@@ -130,18 +133,21 @@ window.addEventListener("load", () =>{
   const tlSpatial = gsap.timeline({
     scrollTrigger:{
       trigger: ".home-spatial",
-      start:"top 100px",
+      start:"top 80px",
       end: () => `+=${gallery.offsetWidth}`,
       scrub: true,
       pin:true,
       anticipatePin:1 ,
       markers:true
-    }
+    },
+
   })
 
-  tlSpatial.add(()=>initSequence(0))
-    .to(gallery,{xPercent:-100*(numSlides-1),ease:"none"},">1")
-
+  tlSpatial.call(() => initSequence(0))              
+  .to(gallery, { 
+      xPercent: -100 * (numSlides - 1), 
+      ease: "none" 
+    });
  
 
   const shelf = document.querySelector(".visual-shelf");
@@ -158,15 +164,26 @@ window.addEventListener("load", () =>{
     } 
   })
   
-  tlVisual.add(()=>initSequence(1))
-    .to(text,{},">1")
+  //tlVisual.add(()=>initSequence(1))
+   // .to(text,{},">1")
 
     
 
   const track = document.querySelector(".interactive-track");
   const intText = document.querySelector(".interactive-text");
   const interactive = document.querySelector(".home-interactive")
-  interactive.setAttribute("style",`width:${body.offsetWidth-100}px`);
+  const intTitle = document.querySelector(".interactive-title");
+  //interactive.setAttribute("style",`width:${body.offsetWidth-100}px`);
+
+
+  function syncInteractiveHeights() {
+    const h = track.offsetHeight;
+    interactive.style.minHeight = `${h}px`;
+    intText.style.height = `${h}px`;
+  }
+
+  syncInteractiveHeights();
+
 
   gsap.to(intText,{
     scrollTrigger:{
@@ -174,13 +191,24 @@ window.addEventListener("load", () =>{
       start: 'top 100px',
       end: () => `+=${track.scrollHeight} bottom`,
       scrub:true,
-      pin:intText,
+      pin:intTitle,
+      invalidateOnRefresh: true
     }
   })
+
+  
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+
+  window.addEventListener("resize", () => {
+    syncInteractiveHeights();
+    ScrollTrigger.refresh();
+  });
   
   const images = [
-    "assets/images/1.jpg",
-    "assets/images/2.jpg"
+    "assets/images/interactive/persian-rug.mp4",
+    "assets/images/interactive/brand-redesign.mp4",
+    "assets/images/interactive/retro-insta.mp4",
+    "assets/images/interactive/snake.mp4"
   ]
 
   const trackItems = document.querySelectorAll(".track-item");
@@ -188,17 +216,34 @@ window.addEventListener("load", () =>{
   
 
 
-  trackItems.forEach((trackItem,index) =>{
-    trackItem.addEventListener( "mouseenter", ()=>{
-      const img = document.createElement("img");
-      img.src = images[index];
-      img.alt = `image ${index+1}`;
-      
+  trackItems.forEach((trackItem, index) => {
+    trackItem.addEventListener("mouseenter", () => {
       imgWrapper.innerHTML = "";
-      imgWrapper.appendChild(img);
-      img.onload = () =>{imgWrapper.setAttribute("style",`top:${(intText.clientHeight-img.clientHeight)/2}px`);}
+
+      const video = document.createElement("video");
+      video.src = images[index];
+
+      video.muted = true;
+      video.autoplay = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = "metadata";   // better for heavy files
+      video.controls = false;
+
+      imgWrapper.appendChild(video);
+
+      // ensure playback starts
+      video.addEventListener("canplay", () => {
+        video.play().catch(() => {});
+      });
+    });
+
+    trackItem.addEventListener("mouseleave", () => {
+      imgWrapper.innerHTML = "";
     });
   });
+
+
 
 
 })

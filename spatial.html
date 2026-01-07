@@ -20,8 +20,71 @@
         </header>
 
         <main>
-            <div class="image-gallery">
+            <div class="image-gallery grid">
+                <div class="img-item">
+                    <img src="assets/images/spatial/bivouac.png" alt="bivouac">
+                    <p class="overlay-text">on the remnants of society</p>
+                </div>
+                <div class="img-item">
+                    <img src="assets/images/spatial/kindergarten.JPG" alt="kindergarten">
+                    <p class="overlay-text"> playtime</p>
+                </div>
+                 <div class="img-item">
+                    <img src="assets/images/spatial/dio.jpg" alt="dio">
+                    <p class="overlay-text"> the knoll</p>
+                </div>
+                <div class="img-item">
+                    <img src="assets/images/spatial/firestation.jpg" alt="firestation">
+                    <p class="overlay-text"> the 31st fire station</p>
+                </div>
+                <div class="img-item">
+                    <img src="assets/images/spatial/skyscraper.jpg" alt="skyscraper">
+                    <p class="overlay-text"> column habitat</p>
+                </div>
+                <div class="img-item">
+                    <img src="assets/images/spatial/la.jpg" alt="la">
+                    <p class="overlay-text"> love angeles</p>
+                </div>
+                <div class="img-item" id="need-background">
+                    <img src="assets/images/spatial/building-system.png" alt="building system">
+                    <p class="overlay-text"> kraus gateway center - case study</p>
+                </div>
+                <div class="img-item">
+                    <img src="assets/images/spatial/env-sys.jpg" alt="env sys">
+                    <p class="overlay-text"> environmental system</p>
+                </div>
+                <div class="img-item">
+                    <img src="assets/images/spatial/furniture.JPG" alt="furniture">
+                    <p class="overlay-text"> furniture</p>
+                </div>
+
             </div>
+
+            <!-- Modal (hidden by default) -->
+            <div class="project-modal" id="projectModal" aria-hidden="true">
+            <div class="project-box" id="projectBox">
+                <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+
+                <div class="slideshow" id="slideshow">
+                <button class="arrow left" id="prevBtn" aria-label="Previous">←</button>
+
+                <div class="slide-viewport">
+                    <div class="slide-frame" id="slideFrame">
+                    <!-- We'll move the clicked grid <img> into here (Flip) -->
+                    </div>
+                </div>
+
+                <button class="arrow right" id="nextBtn" aria-label="Next">→</button>
+                </div>
+
+                <div class="project-text">
+                <h3 id="projectTitle"></h3>
+                <p id="projectDesc"></p>
+                </div>
+            </div>
+            </div>
+
+
         </main>
 
 

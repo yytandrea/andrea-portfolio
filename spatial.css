@@ -11,7 +11,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 1rem; /* adjust spacing as needed */
+  gap: 2rem; /* adjust spacing as needed */
   width: 100%;
 }
 
@@ -33,12 +33,10 @@ html{
 }
 
 body{
-  font-family: ;
-  font-size: ;
-  font-weight: ;
+
   height: -webkit-fill-available;
   color:#cf4d22;
-  background-color: bisque;
+  background-color:rgb(232, 236, 240);
   display:grid;
   padding: 0px 50px 0px 50px;
   overflow-x:hidden;
@@ -71,8 +69,17 @@ img,video{
 }
 
 h1,h2,h3,h4,h5,h6{
-  font-family: ;
+  font-family: bodoni-urw, serif;
+  font-weight: 400;
+  font-style: normal;
 }
+
+p{
+  font-family: mr-eaves-modern, sans-serif;
+  font-weight: 300;
+  font-style: normal;
+}
+
 
 .container{/*for main content*/
   max-width:1462px;
@@ -91,6 +98,7 @@ h1,h2,h3,h4,h5,h6{
   padding-top: 20px;
   padding-bottom: 20px;
   width:100%;
+  background-color:rgb(232, 236, 240) ;
 }
 
 #topbar a{
@@ -103,28 +111,221 @@ h1,h2,h3,h4,h5,h6{
 }
 
 .nav-name > h3{
-  font-size: 3rem;
+  letter-spacing: 1em;
+  font-size: 1.5rem;
 }
 
 .nav-spatial {
   grid-column: 4 / 5; /* 4th column */
+  letter-spacing: 0.2em;
 
 }
 
 .nav-visual {
   grid-column: 5 / 6; /* 5th column */
+  letter-spacing: 0.2em;
 
 }
 
 .nav-interactive {
   grid-column: 6 / 6; /* 6th column */
+  letter-spacing: 0.2em;
 
 }
+
 
 
 /*// Main //*/
 main{
-  padding-top:300px;
+  padding-top:150px;
 }
 
 
+/*// Grid//*/
+.image-gallery{
+ display: grid;
+ gap: 5rem;
+}
+
+.img-item{
+  grid-column: span 2;
+  aspect-ratio: 7 / 5;   /* width / height */
+  overflow: hidden;
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.overlay-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color:#cf4d22;
+  text-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  font-size: 1.2rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  text-align: center;
+  width: 100%;
+  padding: 0 12px;
+  font-family: bodoni-urw, serif;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+
+/* change image-container -> img-item */
+.img-item:hover img {
+  opacity: 0.2;
+  transform: scale(1.06); /* subtle zoom */
+}
+
+
+.img-item:hover .overlay-text {
+  opacity: 1;
+}
+
+
+.img-item img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;     /* <-- crops while filling */
+  object-position: center;
+  display: block;
+  transition: opacity 0.3s ease, transform 0.4s ease; /* add transform */
+}
+
+
+
+#need-background{
+  background-color: white;
+}
+
+/* Blur + dim ONLY the gallery area (nav stays untouched) */
+.image-gallery.is-blurred {
+  filter: blur(10px);
+  opacity: 0.35;
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+/* Modal overlay: sits under the fixed nav */
+.project-modal {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;               /* JS overrides */
+  height: 100vh;        /* JS overrides */
+  display: none;
+  place-items: center;
+  z-index: 500;
+}
+
+.project-modal.is-open {
+  display: grid;
+}
+
+/* IMPORTANT: make the box a grid so 60/40 works */
+.project-box {
+  position: relative;
+  background: rgb(232, 236, 240);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+
+  /* fixed size comes from JS */
+  padding: 24px;
+
+  display: grid;
+  grid-template-rows: 3fr 2fr; /* 60% / 40% */
+  gap: 18px;
+
+  overflow: hidden; /* <-- box itself NOT scrollable */
+  min-height: 0;
+}
+
+/* Close button stays the same */
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 28px;
+  line-height: 1;
+  color: #cf4d22;
+  background: none;
+  border: none;
+}
+
+/* Slideshow fills first grid row */
+.slideshow {
+  height: 100%;
+  min-height: 0;   /* <-- key for grid children */
+  width: 80%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 16px;
+}
+
+
+/* Keep arrows */
+.arrow {
+  color: #cf4d22;
+  border: 1px solid rgba(207, 77, 34, 0.35);
+  padding: 10px 12px;
+  border-radius: 999px;
+  font-size: 18px;
+  background: rgba(232, 236, 240, 0.9);
+}
+
+/* Slide viewport fills center column */
+.slide-viewport {
+  height: 100%;
+  min-height: 0;      /* <-- key */
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+
+
+/* Frame is 7:5 and scales to fit the slideshow row height */
+.slide-frame {
+  height: 100%;          /* fill the slideshow row height */
+  width: auto;           /* width comes from aspect-ratio */
+  aspect-ratio: 7 / 5;
+  overflow: hidden;
+  position: relative;
+
+  max-width: 100%;       /* don’t overflow the center column */
+}
+
+
+/* Image covers frame */
+.slide-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Text fills second row and is the ONLY scroll area */
+.project-text {
+  width: 80%;
+  margin: 0 auto;
+
+  overflow: auto;   /* <-- only scrollable part */
+  min-height: 0;    /* <-- IMPORTANT inside CSS grid to allow scrolling */
+  padding-right: 6px; /* optional: room for scrollbar */
+}
+
+.project-text h3 {
+  margin-bottom: 10px;
+}
+
+.project-text p {
+  line-height: 1.4;
+}
