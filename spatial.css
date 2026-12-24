@@ -75,7 +75,7 @@ h1,h2,h3,h4,h5,h6{
 }
 
 p{
-  font-family: mr-eaves-modern, sans-serif;
+  font-family: "Bodoni MT Condensed", "Bodoni Condensed", bodoni-urw, serif;
   font-weight: 300;
   font-style: normal;
 }
@@ -328,4 +328,32 @@ main{
 
 .project-text p {
   line-height: 1.4;
+}
+
+
+/* Base video styling */
+#slideFrame .slide-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Hide controls by default */
+#slideFrame .slide-video::-webkit-media-controls {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* Show controls on hover */
+#slideFrame .slide-video:hover::-webkit-media-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+
+
+footer{
+  padding:100px;
 }
