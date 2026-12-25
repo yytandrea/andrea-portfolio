@@ -101,6 +101,8 @@ footer svg { display: block; }
   display: grid;
   grid-template-columns: 1fr 3fr;
   gap: 18px 4%;
+}
+.description {
   font-weight: 100;
   line-height: 1.55;
 }
@@ -131,6 +133,22 @@ footer svg { display: block; }
 }
 .project-rows img { width: 100%; height: auto; }
 .project-rows video { width: 100%; max-height: 65svh; }
+.project-rows .feature-line {
+  background: black;
+  display: block;
+  width: 100%;
+  height: min(65svh, (100vw - 2 * var(--pad)) * 9 / 16);
+}
+.feature-line video, .feature-line button, .feature-line img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.project-line.keep-together { display: flex; width: 100%; gap: 5px; }
+.project-line.keep-together > button { flex-basis: 0; max-width: none; }
+.project-line.compact { justify-content: flex-start; }
+.project-line.compact > button { max-width: calc(26svh * var(--ratio)); }
 html:has(.lightbox[open]) { overflow: hidden; }
 .lightbox {
   position: fixed;
@@ -142,9 +160,28 @@ html:has(.lightbox[open]) { overflow: hidden; }
   overflow: visible;
 }
 .lightbox::backdrop { background: rgb(255 255 255 / 70%); backdrop-filter: blur(28px); }
+.project-info { white-space: pre-line; }
+.lightbox figure { width: fit-content; margin: 0 auto; pointer-events: none; }
+.lightbox figcaption {
+  /* Let the image alone determine the figure's width. */
+  contain: inline-size;
+  margin-top: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: left;
+  text-wrap: pretty;
+  pointer-events: auto;
+}
+.lightbox figcaption span {
+  display: block;
+  padding-inline: 16px;
+  max-height: max(12dvh, 3em);
+  overflow-y: auto;
+}
 .lightbox img {
+  pointer-events: auto;
   max-width: 80vw;
-  max-height: 80dvh;
+  max-height: min(80dvh, 94dvh - 3rem - 14px);
   box-shadow: 0 8px 38px rgb(0 0 0 / 18%);
 }
 .lightbox button {

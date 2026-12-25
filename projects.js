@@ -21,11 +21,34 @@ const columnHabitatRows = [
   ["311/web/3 (4).jpg", "311/web/4 (1).jpg", "311/4 (1).png", "311/web/4 (3).jpg"],
   ["311/web/5 (1).jpg", "311/web/5 (2).jpg", "311/5(3).jpg", "311/5 (4).jpg", "311/web/5 (5).jpg"]
 ];
+const laImages = (...names) => names.map(name => "312/web/" + name + ".jpg");
+const loveAngelesRows = [
+  laImages("0", "1 (0)"),
+  laImages("1 (1)", "1 (2)", "1 (3)", "1 (4)"),
+  ["312/portal-web.mp4"],
+  laImages("2 (2)", "2 (4)", "2 (5)"),
+  laImages("2 (6)", "3"),
+  laImages("4 (1)", "4 (2)", "4 (3)"),
+  ["312/4 (4).mp4"],
+  laImages("5 (1)", "5 (2)", "5 (3)", "5 (5)"),
+  laImages("6(1)"),
+  laImages("6(1.5)", "6(2)"),
+  laImages("6(3)", "6(5)"),
+  laImages("7(1)", "7(2)", "7(3)")
+];
+const treehouseRows = [
+  ["411a/1 (1).png", "411a/1 (3).png", "411a/1 (4).png"],
+  ["411a/1 (5).png"]
+];
+const ghirlandaioRows = [
+  ["Ghirlandaio/web/1(1).jpg", "Ghirlandaio/1(2).jpg"],
+  ["Ghirlandaio/web/2 (1).jpg", "Ghirlandaio/web/2 (2).jpg"]
+];
 const projects = {
   montessori: ["Piazza Inside, Classroom Outside", "classroom3.png", "classroom.png", "classroom2.png", "homePage/montessori.png"],
-  treehouse: ["Treehouse on the Ground", "treehouse.png"],
-  ghirlandaio: ["Ghirlandaio's Illusion", "Ghirlandaio/web/ghirlandaio.jpg"],
-  la: ["Love Angeles", "312/la.jpg", "312/portal-web.mp4", "homePage/la.png"],
+  treehouse: ["Treehouse on the Ground", "treehouse.png", ...treehouseRows.flat()],
+  ghirlandaio: ["Ghirlandaio's Illusion", "Ghirlandaio/web/ghirlandaio.jpg", ...ghirlandaioRows.flat()],
+  la: ["Love Angeles", "312/1 (1).jpg", ...loveAngelesRows.flat()],
   skyscraper: ["Column Habitat", "skyscraper2.jpg", ...columnHabitatRows.flat()],
   firestation: ["The 31st Fire Station", "firestation.jpg", ...fireStationRows.flat()],
   knoll: ["The Knoll", "dio.jpg", ...knollRows.flat()],
@@ -41,7 +64,7 @@ const projects = {
 
 const highlightPages = {
   spection: ["-Spection", "-Spection/web/max model 1.2.jpg"],
-  studio412: ["412", "412/web/sp26_arch412_kempf_yao-andrea_perspective.jpg"]
+  studio412: ["Domestic Inside Out", "412/web/sp26_arch412_kempf_yao-andrea_perspective.jpg"]
 };
 const pages = { ...projects, ...highlightPages };
 const highlights = {
@@ -90,6 +113,9 @@ if (grid) {
     const [title, ...files] = pages[id];
     document.title = title + " | Andrea Yao";
     document.querySelector("h2").textContent = title;
+    const details = projectDetails[id];
+    if (details?.info) document.querySelector(".project-info").textContent = details.info.join("\n");
+    if (details?.description) document.querySelector(".description p").textContent = details.description;
     const hero = document.querySelector(".hero");
     hero.alt = title;
     if (id === "bivouac") {
@@ -106,11 +132,20 @@ if (grid) {
       addMedia(title, images.map(name => "111/web/" + name + ".jpg"));
     } else {
       hero.src = base + files[0];
-      const rows = { knoll: knollRows, firestation: fireStationRows, skyscraper: columnHabitatRows }[id];
+      const rows = { knoll: knollRows, firestation: fireStationRows, skyscraper: columnHabitatRows,
+        la: loveAngelesRows, treehouse: treehouseRows, ghirlandaio: ghirlandaioRows }[id];
       if (rows) {
         for (const group of rows) {
           const line = document.createElement("div");
           line.className = "project-line";
+          if (id === "treehouse" || id === "ghirlandaio") {
+            line.classList.add("keep-together");
+            if (group === rows.at(-1)) line.classList.add("compact");
+          }
+          if (id === "la" && group.length === 1) line.classList.add("feature-line");
+          if (id === "la" && (group === rows.at(-1) || group.length === 2 && group[0].startsWith("312/web/6("))) {
+            line.classList.add("keep-together");
+          }
           document.querySelector(".project-rows").append(line);
           addMedia(title, group, line);
         }
@@ -118,8 +153,8 @@ if (grid) {
         addMedia(title, files.slice(1));
       }
     }
-    if (Object.hasOwn(highlightPages, id)) document.querySelector(".description p").remove();
-    setupLightbox({ bivouac: 1, knoll: 13, skyscraper: 15 }[id] ?? -1);
+    if (!document.querySelector(".description p").textContent) document.querySelector(".description p").remove();
+    setupLightbox({ bivouac: 1, knoll: 13, skyscraper: 15, la: 2 }[id] ?? -1, details, title);
   }
 }
 
@@ -147,9 +182,11 @@ function addMedia(title, files, row = document.querySelector(".project-rows")) {
     const media = document.createElement(video ? "video" : "img");
     if (video) {
       media.controls = true;
+      media.defaultMuted = true;
+      media.muted = true;
+      media.autoplay = true;
       media.playsInline = true;
-      media.preload = "metadata";
-      media.setAttribute("aria-label", title + " portal animation");
+      media.setAttribute("aria-label", title + (file.endsWith("portal-web.mp4") ? " portal animation" : " video"));
     } else {
       media.loading = "lazy";
       media.alt = title + " — " + file.split("/").pop().split("_").pop().split(".")[0];
@@ -173,13 +210,14 @@ function addMedia(title, files, row = document.querySelector(".project-rows")) {
   sizeRows();
 }
 
-function setupLightbox(heroIndex) {
+function setupLightbox(heroIndex, details, title) {
   const hero = document.querySelector(".hero-open");
   const buttons = [...document.querySelectorAll(".project-rows button")];
   if (heroIndex < 0) buttons.unshift(hero);
   else hero.onclick = () => buttons[heroIndex].click();
   const dialog = document.querySelector(".lightbox");
   const preview = dialog.querySelector("img");
+  const caption = dialog.querySelector("figcaption span");
   const prev = dialog.querySelector(".prev");
   const next = dialog.querySelector(".next");
   let current = 0;
@@ -188,7 +226,11 @@ function setupLightbox(heroIndex) {
     current = (index + buttons.length) % buttons.length;
     const image = buttons[current].querySelector("img");
     preview.src = current === heroIndex ? hero.querySelector("img").src : image.src;
-    preview.alt = image.alt + ", " + (current + 1) + " of " + buttons.length;
+    const name = decodeURIComponent(image.src.split("/").pop()).replace(/\.[^.]+$/, "");
+    const group = name.match(/^\d+|^[a-z]+/i)?.[0];
+    caption.textContent = details?.captions?.[group] || details?.caption || title;
+    caption.scrollTop = 0;
+    preview.alt = title + ", image " + (current + 1) + " of " + buttons.length;
   }
 
   buttons.forEach((button, index) => {
